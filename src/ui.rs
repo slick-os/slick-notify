@@ -59,8 +59,8 @@ impl NotificationCenter {
         window.set_keyboard_mode(KeyboardMode::None);
         window.set_anchor(Edge::Top, true);
         window.set_anchor(Edge::Right, true);
-        window.set_margin(Edge::Top, 0);
-        window.set_margin(Edge::Right, 0);
+        window.set_margin(Edge::Top, 16);
+        window.set_margin(Edge::Right, 16);
         window.set_namespace("slick-notify");
 
         let stack = GtkBox::new(Orientation::Vertical, 10);
