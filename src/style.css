@@ -13,20 +13,20 @@ window.slick-notify-window.csd {
 }
 
 .notify-card {
-    background-color: rgba(15, 23, 42, 0.80);
-    border: 1px solid rgba(255, 255, 255, 0.26);
+    background-color: @slick_glass;
+    border: 1px solid @slick_border;
     border-radius: 22px;
     padding: 14px 16px;
     min-width: 340px;
     max-width: 380px;
-    color: #ffffff;
+    color: @slick_fg;
     font-family: "DejaVu Sans", sans-serif;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    box-shadow: inset 0 1px 0 @slick_highlight;
 }
 
 .notify-card.urgency-critical {
-    border-color: rgba(239, 68, 68, 0.65);
-    box-shadow: inset 0 1px 0 rgba(239, 68, 68, 0.26), 0 20px 48px rgba(0, 0, 0, 0.55);
+    border-color: @slick_danger_border;
+    box-shadow: inset 0 1px 0 @slick_danger_bg;
 }
 
 .notify-card.urgency-low {
@@ -34,82 +34,82 @@ window.slick-notify-window.csd {
 }
 
 .notify-icon-badge {
-    background-color: rgba(255, 255, 255, 0.14);
-    border: 1px solid rgba(255, 255, 255, 0.26);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    background-color: @slick_surface;
+    border: 1px solid @slick_border;
+    box-shadow: inset 0 1px 0 @slick_highlight;
     border-radius: 999px;
     min-width: 38px;
     min-height: 38px;
 }
 
 .notify-card.urgency-critical .notify-icon-badge {
-    background-color: rgba(239, 68, 68, 0.22);
-    border-color: rgba(248, 113, 113, 0.55);
+    background-color: @slick_danger_bg;
+    border-color: @slick_danger_border;
 }
 
 .notify-app {
     font-size: 11.5px;
     font-weight: 600;
-    color: rgba(255, 255, 255, 0.72);
+    color: @slick_muted;
 }
 
 .notify-summary {
     font-size: 14px;
     font-weight: 700;
-    color: #ffffff;
+    color: @slick_fg;
 }
 
 .notify-body {
     font-size: 12px;
     font-weight: 500;
-    color: rgba(255, 255, 255, 0.80);
+    color: @slick_muted;
 }
 
 .notify-close {
-    background-color: rgba(255, 255, 255, 0.12);
+    background-color: @slick_surface;
     background-image: none;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
-    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow: inset 0 1px 0 @slick_highlight;
+    border: 1px solid @slick_border;
     border-radius: 999px;
     min-width: 24px;
     min-height: 24px;
     padding: 0;
-    color: rgba(255, 255, 255, 0.85);
+    color: @slick_muted;
     font-size: 12px;
 }
 
 .notify-close:hover {
-    background-color: rgba(255, 255, 255, 0.24);
-    border-color: rgba(255, 255, 255, 0.42);
-    color: #ffffff;
+    background-color: @slick_surface_hover;
+    border-color: @slick_border_strong;
+    color: @slick_fg;
 }
 
 .notify-action {
-    background-color: rgba(255, 255, 255, 0.10);
+    background-color: @slick_surface;
     background-image: none;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
-    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: inset 0 1px 0 @slick_highlight;
+    border: 1px solid @slick_border;
     border-radius: 999px;
     min-height: 28px;
     padding: 0 14px;
-    color: #ffffff;
+    color: @slick_fg;
     font-size: 12px;
     font-weight: 600;
 }
 
 .notify-action:hover {
-    background-color: rgba(56, 189, 248, 0.24);
-    border-color: rgba(125, 211, 252, 0.65);
+    background-color: @slick_surface_hover;
+    border-color: @slick_border_strong;
 }
 
 .notify-progress trough {
-    background-color: rgba(255, 255, 255, 0.16);
+    background-color: @slick_surface;
     border-radius: 999px;
     min-height: 6px;
 }
 
 .notify-progress progress {
-    background-color: #ffffff;
+    background-color: @slick_fg;
     border-radius: 999px;
     min-height: 6px;
 }

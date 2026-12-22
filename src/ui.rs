@@ -7,8 +7,8 @@ use std::time::Duration;
 use gtk4::glib;
 use gtk4::prelude::*;
 use gtk4::{
-    Align, Application, ApplicationWindow, Box as GtkBox, Button, CssProvider, DrawingArea,
-    Image, Label, Orientation, ProgressBar, Revealer, RevealerTransitionType,
+    Align, Application, ApplicationWindow, Box as GtkBox, Button, DrawingArea, Image, Label,
+    Orientation, ProgressBar, Revealer, RevealerTransitionType,
 };
 use gtk4_layer_shell::{Edge, KeyboardMode, Layer, LayerShell};
 
@@ -26,25 +26,14 @@ struct CardEntry {
 pub struct NotificationCenter {
     window: ApplicationWindow,
     stack: GtkBox,
-    css_provider: CssProvider,
-    current_theme: RefCell<String>,
+    current_theme: Rc<RefCell<String>>,
     next_id: Cell<u32>,
     cards: RefCell<HashMap<u32, CardEntry>>,
 }
 
 impl NotificationCenter {
     pub fn new(app: &Application) -> Rc<Self> {
-        let css_provider = CssProvider::new();
-        let theme = read_theme();
-        apply_theme(&css_provider, &theme);
-
-        if let Some(display) = gtk4::gdk::Display::default() {
-            gtk4::style_context_add_provider_for_display(
-                &display,
-                &css_provider,
-                gtk4::STYLE_PROVIDER_PRIORITY_APPLICATION,
-            );
-        }
+        let current_theme = slick_theme::install_and_watch(include_str!("style.css"));
 
         let window = ApplicationWindow::builder()
             .application(app)
@@ -71,20 +60,10 @@ impl NotificationCenter {
         Rc::new(Self {
             window,
             stack,
-            css_provider,
-            current_theme: RefCell::new(theme),
+            current_theme,
             next_id: Cell::new(1),
             cards: RefCell::new(HashMap::new()),
         })
-    }
-
-    fn sync_theme(&self) {
-        let theme = read_theme();
-        let mut cur = self.current_theme.borrow_mut();
-        if *cur != theme {
-            apply_theme(&self.css_provider, &theme);
-            *cur = theme;
-        }
     }
 
     fn dismiss_card(self: &Rc<Self>, id: u32, reason: u32) {
@@ -113,8 +92,6 @@ impl NotificationCenter {
 
 impl NotificationBackend for Rc<NotificationCenter> {
     fn notify(&self, notif: IncomingNotification, emitter: SignalEmitter) -> u32 {
-        self.sync_theme();
-
         let id = if notif.replaces_id != 0 {
             if let Some(mut old) = self.cards.borrow_mut().remove(&notif.replaces_id) {
                 if let Some(src) = old.timer.take() {
@@ -314,7 +291,7 @@ fn build_icon(app_icon: &str, theme: &str) -> GtkBox {
         img.set_valign(Align::Center);
         badge.append(&img);
     } else {
-        let is_dark = theme == "dark";
+        let is_dark = !slick_theme::is_light(theme);
         let bell = DrawingArea::new();
         bell.set_content_width(20);
         bell.set_content_height(20);
@@ -350,33 +327,4 @@ fn build_icon(app_icon: &str, theme: &str) -> GtkBox {
     }
 
     badge
-}
-
-fn read_theme() -> String {
-    let base = std::env::var_os("XDG_CONFIG_HOME")
-        .map(std::path::PathBuf::from)
-        .unwrap_or_else(|| {
-            std::env::var_os("HOME")
-                .map(std::path::PathBuf::from)
-                .unwrap_or_default()
-                .join(".config")
-        });
-    match std::fs::read_to_string(base.join("slickos/theme"))
-        .unwrap_or_default()
-        .trim()
-    {
-        "light" => "light".to_string(),
-        _ => "dark".to_string(),
-    }
-}
-
-fn apply_theme(provider: &CssProvider, theme: &str) {
-    if let Some(settings) = gtk4::Settings::default() {
-        settings.set_gtk_application_prefer_dark_theme(theme == "dark");
-    }
-    provider.load_from_string(if theme == "dark" {
-        include_str!("style.css")
-    } else {
-        include_str!("style_light.css")
-    });
 }
