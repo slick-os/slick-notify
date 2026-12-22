@@ -8,7 +8,7 @@ use gtk4::glib;
 use gtk4::prelude::*;
 use gtk4::{
     Align, Application, ApplicationWindow, Box as GtkBox, Button, CssProvider, DrawingArea,
-    Image, Label, Orientation, Revealer, RevealerTransitionType,
+    Image, Label, Orientation, ProgressBar, Revealer, RevealerTransitionType,
 };
 use gtk4_layer_shell::{Edge, KeyboardMode, Layer, LayerShell};
 
@@ -199,6 +199,14 @@ impl NotificationBackend for Rc<NotificationCenter> {
                 body.set_text(&notif.body);
             }
             content.append(&body);
+        }
+
+        if let Some(pct) = notif.progress {
+            let bar = ProgressBar::new();
+            bar.add_css_class("notify-progress");
+            bar.set_fraction((pct as f64 / 100.0).clamp(0.0, 1.0));
+            bar.set_margin_top(4);
+            content.append(&bar);
         }
 
         if !notif.actions.is_empty() {

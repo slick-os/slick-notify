@@ -99,3 +99,15 @@ window.slick-notify-window.csd {
     background-color: rgba(10, 132, 255, 0.16);
     border-color: rgba(10, 132, 255, 0.45);
 }
+
+.notify-progress trough {
+    background-color: rgba(15, 23, 42, 0.12);
+    border-radius: 999px;
+    min-height: 6px;
+}
+
+.notify-progress progress {
+    background-color: #0f172a;
+    border-radius: 999px;
+    min-height: 6px;
+}

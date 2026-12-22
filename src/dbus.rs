@@ -54,6 +54,7 @@ pub struct IncomingNotification {
     pub body: String,
     pub actions: Vec<(String, String)>,
     pub urgency: u8,
+    pub progress: Option<i32>,
     pub expire_timeout: i32,
 }
 
@@ -151,6 +152,19 @@ pub fn start_dbus_server<B: NotificationBackend + 'static>(backend: Rc<B>) -> gi
                                 })
                                 .unwrap_or(1);
 
+                            let progress = hints
+                                .get("value")
+                                .and_then(|v| {
+                                    if v.is_type(VariantTy::INT32) {
+                                        v.get::<i32>()
+                                    } else if v.is_type(VariantTy::UINT32) {
+                                        v.get::<u32>().map(|n| n as i32)
+                                    } else {
+                                        None
+                                    }
+                                })
+                                .map(|n| n.clamp(0, 100));
+
                             let actions = raw_actions
                                 .chunks_exact(2)
                                 .map(|pair| (pair[0].clone(), pair[1].clone()))
@@ -165,6 +179,7 @@ pub fn start_dbus_server<B: NotificationBackend + 'static>(backend: Rc<B>) -> gi
                                     body,
                                     actions,
                                     urgency,
+                                    progress,
                                     expire_timeout,
                                 },
                                 SignalEmitter { conn: conn.clone() },
