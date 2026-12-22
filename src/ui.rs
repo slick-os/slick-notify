@@ -7,8 +7,8 @@ use std::time::Duration;
 use gtk4::glib;
 use gtk4::prelude::*;
 use gtk4::{
-    Align, Application, ApplicationWindow, Box as GtkBox, Button, CssProvider, Image, Label,
-    Orientation, Revealer, RevealerTransitionType,
+    Align, Application, ApplicationWindow, Box as GtkBox, Button, CssProvider, DrawingArea,
+    Image, Label, Orientation, Revealer, RevealerTransitionType,
 };
 use gtk4_layer_shell::{Edge, KeyboardMode, Layer, LayerShell};
 
@@ -150,7 +150,7 @@ impl NotificationBackend for Rc<NotificationCenter> {
             _ => {}
         }
 
-        let icon = build_icon(&notif.app_icon);
+        let icon = build_icon(&notif.app_icon, &self.current_theme.borrow());
         icon.set_valign(Align::Start);
         card.append(&icon);
 
@@ -277,19 +277,71 @@ impl NotificationBackend for Rc<NotificationCenter> {
     }
 }
 
-fn build_icon(app_icon: &str) -> Image {
-    let img = if !app_icon.is_empty() {
-        let trimmed = app_icon.strip_prefix("file://").unwrap_or(app_icon);
-        if Path::new(trimmed).exists() {
-            Image::from_file(trimmed)
-        } else {
-            Image::from_icon_name(app_icon)
-        }
+fn build_icon(app_icon: &str, theme: &str) -> GtkBox {
+    let badge = GtkBox::new(Orientation::Horizontal, 0);
+    badge.add_css_class("notify-icon-badge");
+    badge.set_halign(Align::Center);
+    badge.set_valign(Align::Center);
+
+    let trimmed = app_icon.strip_prefix("file://").unwrap_or(app_icon);
+    let has_theme_icon = !app_icon.is_empty()
+        && gtk4::gdk::Display::default()
+            .map(|d| gtk4::IconTheme::for_display(&d).has_icon(app_icon))
+            .unwrap_or(false);
+
+    if !trimmed.is_empty() && Path::new(trimmed).exists() {
+        let img = Image::from_file(trimmed);
+        img.set_pixel_size(22);
+        img.set_hexpand(true);
+        img.set_vexpand(true);
+        img.set_halign(Align::Center);
+        img.set_valign(Align::Center);
+        badge.append(&img);
+    } else if has_theme_icon {
+        let img = Image::from_icon_name(app_icon);
+        img.set_pixel_size(20);
+        img.set_hexpand(true);
+        img.set_vexpand(true);
+        img.set_halign(Align::Center);
+        img.set_valign(Align::Center);
+        badge.append(&img);
     } else {
-        Image::from_icon_name("preferences-desktop-notification-symbolic")
-    };
-    img.set_pixel_size(28);
-    img
+        let is_dark = theme == "dark";
+        let bell = DrawingArea::new();
+        bell.set_content_width(20);
+        bell.set_content_height(20);
+        bell.set_hexpand(true);
+        bell.set_vexpand(true);
+        bell.set_halign(Align::Center);
+        bell.set_valign(Align::Center);
+        bell.set_draw_func(move |_, cr, w, h| {
+            let s = (w.min(h) as f64) / 24.0;
+            cr.scale(s, s);
+            if is_dark {
+                cr.set_source_rgba(0.95, 0.98, 1.0, 0.95);
+            } else {
+                cr.set_source_rgba(0.06, 0.09, 0.16, 0.90);
+            }
+            cr.set_line_width(1.9);
+            cr.set_line_cap(gtk4::cairo::LineCap::Round);
+            cr.set_line_join(gtk4::cairo::LineJoin::Round);
+            // Bell dome & skirt
+            cr.move_to(18.0, 16.0);
+            cr.line_to(18.0, 10.0);
+            cr.arc(12.0, 10.0, 6.0, 0.0, -std::f64::consts::PI);
+            cr.line_to(6.0, 16.0);
+            cr.line_to(4.0, 18.0);
+            cr.line_to(20.0, 18.0);
+            cr.close_path();
+            let _ = cr.stroke();
+            // Clapper
+            cr.arc(12.0, 19.5, 1.7, 0.0, std::f64::consts::PI);
+            let _ = cr.stroke();
+        });
+        badge.append(&bell);
+    }
+
+    badge
 }
 
 fn read_theme() -> String {
