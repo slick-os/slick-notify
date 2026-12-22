@@ -59,8 +59,8 @@ impl NotificationCenter {
         window.set_keyboard_mode(KeyboardMode::None);
         window.set_anchor(Edge::Top, true);
         window.set_anchor(Edge::Right, true);
-        window.set_margin(Edge::Top, 16);
-        window.set_margin(Edge::Right, 16);
+        window.set_margin(Edge::Top, 0);
+        window.set_margin(Edge::Right, 0);
         window.set_namespace("slick-notify");
 
         let stack = GtkBox::new(Orientation::Vertical, 10);
@@ -325,10 +325,10 @@ fn build_icon(app_icon: &str, theme: &str) -> GtkBox {
             cr.set_line_width(1.9);
             cr.set_line_cap(gtk4::cairo::LineCap::Round);
             cr.set_line_join(gtk4::cairo::LineJoin::Round);
-            // Bell dome & skirt
+            // Bell dome & skirt (arc_negative goes upward in Y-down screen coords)
             cr.move_to(18.0, 16.0);
             cr.line_to(18.0, 10.0);
-            cr.arc(12.0, 10.0, 6.0, 0.0, -std::f64::consts::PI);
+            cr.arc_negative(12.0, 10.0, 6.0, 0.0, -std::f64::consts::PI);
             cr.line_to(6.0, 16.0);
             cr.line_to(4.0, 18.0);
             cr.line_to(20.0, 18.0);
